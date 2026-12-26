@@ -143,6 +143,28 @@ jobs:
             UniXNU/out/sheng/macos-27.3-26C5035r/sheng_macos/tree/.cache/xnu-work
             UniXNU/out/sheng/macos-27.3-26C5035r/sheng_macos/tree/.cache/fakeroot
             UniXNU/out/sheng/macos-27.3-26C5035r/sheng_macos/tree/build/xnu
+      - name: Pin locked FreeBSD dependency
+        run: |
+          python3 - <<'PYTHON'
+          import json, subprocess
+          from pathlib import Path
+          root = Path('device/drivers/Ath12kWifi')
+          lock = json.loads((root / 'tools/source-lock.json').read_text())
+          source = lock['freebsd']
+          directory = root / 'deps' / 'freebsd'
+          if not directory.exists():
+              directory.mkdir(parents=True)
+              def run(*args):
+                  subprocess.run(['git', '-C', str(directory), *args], check=True)
+              run('init', '-q')
+              run('remote', 'add', 'origin', source['url'])
+              run('sparse-checkout', 'init', '--cone')
+              run('fetch', '--depth', '1', '--filter=blob:none', 'origin', source['commit'])
+              run('checkout', '-q', '--detach', 'FETCH_HEAD')
+          revision = subprocess.check_output(['git', '-C', str(directory), 'rev-parse', 'HEAD'], text=True).strip()
+          if revision != source['commit']:
+              raise SystemExit(f"FreeBSD dependency revision {revision} does not match locked {source['commit']}")
+          PYTHON
       - name: Prepare installation
         working-directory: UniXNU
         run: |
