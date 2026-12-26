@@ -72,8 +72,10 @@ jobs:
       - name: Apply 16 GiB memory map fix
         if: ${{ inputs.uefi_16g_fix }}
         run: |
-          git -C uefi-sheng apply --check "$GITHUB_WORKSPACE/uefi-16g.patch"
-          git -C uefi-sheng apply "$GITHUB_WORKSPACE/uefi-16g.patch"
+          patch="$GITHUB_WORKSPACE/device/uefi-16g.patch"
+          test -f "$patch"
+          git -C uefi-sheng apply --check "$patch"
+          git -C uefi-sheng apply "$patch"
           git -C uefi-sheng diff --stat
       - uses: actions/setup-python@v5
         with:
