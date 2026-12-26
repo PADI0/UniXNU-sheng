@@ -44,6 +44,7 @@ jobs:
       GITHUB_TOKEN: ${{ github.token }}
       UNIXNU_UNIQUE_CHIP_ID: ${{ secrets.UNIXNU_UNIQUE_CHIP_ID }}
       UNIXNU_LAB_PASSWORD: ${{ secrets.UNIXNU_LAB_PASSWORD }}
+      SHENG_MOUNT_ROOT: /private/tmp
     steps:
       - name: Check out device sources
         uses: actions/checkout@v4
@@ -53,7 +54,7 @@ jobs:
       - name: Check out core sources
         uses: actions/checkout@v4
         with:
-          repository: UniXNU/UniXNU
+          repository: PADI0/UniXNU
           ref: ${{ inputs.core_ref }}
           path: UniXNU
           submodules: recursive
