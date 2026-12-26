@@ -19,6 +19,10 @@ on:
         description: Kernel cache to export
         type: string
         default: sheng-macos27-kernel-v1-d509f7e4757a27f5-43684813634
+      uefi_16g_fix:
+        description: Apply the 16 GiB memory map fix to uefi-sheng
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -65,6 +69,12 @@ jobs:
           ref: 4e782bdcb040f3e5b1754b7f11f28a75e1a98871
           path: uefi-sheng
           submodules: false
+      - name: Apply 16 GiB memory map fix
+        if: ${{ inputs.uefi_16g_fix }}
+        run: |
+          git -C uefi-sheng apply --check "$GITHUB_WORKSPACE/uefi-16g.patch"
+          git -C uefi-sheng apply "$GITHUB_WORKSPACE/uefi-16g.patch"
+          git -C uefi-sheng diff --stat
       - uses: actions/setup-python@v5
         with:
           python-version: '3.14'
